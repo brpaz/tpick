@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://brpaz.github.io/draftsman/schema/config.schema.json
+#
+# Release notes are drafted from Conventional Commit types, not PR labels.
+# Breaking changes are detected from a `!` after the type or a BREAKING CHANGE:
+# footer, and the version bump is computed from the commit types.
+
+# The built-in template opens with a "# {version}" heading, dropped here because
+# .github/workflows/update-changelog.yml adds the release body to CHANGELOG.md
+# under its own "## {tag} - {date}" heading. The rest matches the built-in
+# template, including the "Full Changelog" compare link.
+template: |
+  {{range .Packages}}{{if .Name}}# {{.Name}}{{if .SuggestedVersion}} ({{.SuggestedVersion}}){{end}}
+  {{end}}{{range .Sections}}## {{.Name}}
+  {{range .Entries}}- {{if .Breaking}}**💥 BREAKING:** {{end}}{{.Description}}{{if .PR}} ({{if .PR.Link}}[#{{.PR.Number}}]({{.PR.Link}}){{else}}#{{.PR.Number}}{{end}}){{end}} by {{if .AuthorRef}}[@{{.AuthorRef.Login}}]({{.AuthorRef.ProfileURL}}){{else}}{{.Author}}{{end}} ({{if .CommitURL}}[{{.ShortSHA}}]({{.CommitURL}}){{else}}{{.ShortSHA}}{{end}})
+  {{end}}
+  {{end}}{{if .Name}}{{if .CompareURL}}
+  **Full Changelog**: {{.CompareURL}}
+  {{end}}{{else}}{{if $.CompareURL}}
+  **Full Changelog**: {{$.CompareURL}}
+  {{end}}{{end}}
+  {{end}}
+
+# First match wins, so scoped rules come before the broader rule for the same type.
+categories:
+  - type: feat
+    section: "🚀 Features"
+  - type: fix
+    scope: security
+    section: "🔐 Security updates"
+  - type: fix
+    section: "🐛 Bug Fixes"
+  - type: chore
+    scope: deps
+    section: "🧩 Dependency Updates"
+  - type: chore
+    scope: deps-dev
+    section: "🧩 Dependency Updates"
+  - type: build
+    scope: deps
+    section: "🧩 Dependency Updates"
+  - type: build
+    scope: deps-dev
+    section: "🧩 Dependency Updates"
+  - type: chore
+    section: "⚠️ Maintenance"
+  - type: refactor
+    section: "⚠️ Maintenance"
+  - type: style
+    section: "⚠️ Maintenance"
+  - type: test
+    section: "⚠️ Maintenance"
+  - type: perf
+    section: "⚠️ Maintenance"
+  - type: docs
+    section: "📄 Documentation"
