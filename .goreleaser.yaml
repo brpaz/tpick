@@ -40,5 +40,8 @@ archives:
       - goos: windows
         formats: [zip]
 
+checksum:
+  name_template: checksums.txt
+
 release:
   mode: keep-existing

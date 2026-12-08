@@ -15,9 +15,16 @@
 Download the latest [release](https://github.com/brpaz/tpick/releases/latest) binary into `~/.local/bin`, which must be in `PATH`:
 
 ```sh
+archive="tpick_$(uname -s)_$(uname -m | sed 's/aarch64/arm64/').tar.gz"
+curl -fsSLO "https://github.com/brpaz/tpick/releases/latest/download/$archive"
 mkdir -p ~/.local/bin
-curl -fsSL "https://github.com/brpaz/tpick/releases/latest/download/tpick_$(uname -s)_$(uname -m | sed 's/aarch64/arm64/').tar.gz" \
-  | tar -xz -C ~/.local/bin tpick
+tar -xzf "$archive" -C ~/.local/bin tpick
+```
+
+To check that the archive was built by this repository, run this before extracting it (needs the [GitHub CLI](https://cli.github.com)):
+
+```sh
+gh attestation verify "$archive" --repo brpaz/tpick
 ```
 
 With Go 1.26 or later:
