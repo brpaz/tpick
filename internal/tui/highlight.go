@@ -31,7 +31,9 @@ func highlight(output string) string {
 		}
 
 		switch {
-		case strings.HasPrefix(trimmed, "panic:"), errorLine.MatchString(trimmed):
+		case strings.HasPrefix(trimmed, "panic:"), errorLine.MatchString(trimmed),
+			// pytest marks the lines that explain an assertion with "E".
+			strings.HasPrefix(line, "E "):
 			line = errorStyle.Render(line)
 		// In an assertion diff "-" is the expected value and "+" the actual one.
 		case strings.HasPrefix(trimmed, "expected"), inDiff && strings.HasPrefix(trimmed, "-"):

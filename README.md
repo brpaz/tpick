@@ -15,7 +15,10 @@ TBD
 
 ## Usage
 
-Run `tester` in the root of a Go or Vitest project. Vitest 3 or later must be installed in the project.
+Run `tester` in the root of a Go, Vitest or pytest project.
+
+- Vitest 3 or later must be installed in the project.
+- pytest is taken from `.venv`, `venv` or `$VIRTUAL_ENV`, then `uv run` or `poetry run` when there is a lock file, then `PATH`.
 
 | Key | Action |
 |---|---|
