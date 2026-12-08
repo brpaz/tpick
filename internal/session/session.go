@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 
 	"github.com/brpaz/tpick/internal/history"
 	"github.com/brpaz/tpick/internal/runner"
@@ -84,6 +85,12 @@ func File(root string, found []Found, file string, line int) (Plan, error) {
 	}
 	if len(matches) == 0 {
 		return Plan{}, fmt.Errorf("no tests in %s", file)
+	}
+
+	// Vitest's default patterns also match Playwright specs, whereas Playwright
+	// only lists what is in its test directory.
+	if slices.ContainsFunc(matches, func(f Found) bool { return f.Adapter.Name() == "playwright" }) {
+		matches = slices.DeleteFunc(matches, func(f Found) bool { return f.Adapter.Name() == "vitest" })
 	}
 
 	var nearest *Found
