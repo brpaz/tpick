@@ -21,7 +21,7 @@ import (
 // package does not also match a namesake in another.
 func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]runner.Result, error) {
 	if len(tests) == 0 {
-		return runGoTest(ctx, root, "./...")
+		return a.goTest(ctx, root, "./...")
 	}
 
 	var packages []string
@@ -40,7 +40,7 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 		slices.Sort(names[pkg])
 		pattern := "^(" + strings.Join(slices.Compact(names[pkg]), "|") + ")$"
 
-		found, err := runGoTest(ctx, root, "-run", pattern, pkg)
+		found, err := a.goTest(ctx, root, "-run", pattern, pkg)
 		if err != nil {
 			return results, err
 		}
@@ -49,9 +49,10 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 	return results, nil
 }
 
-func runGoTest(ctx context.Context, root string, args ...string) ([]runner.Result, error) {
+func (a *Adapter) goTest(ctx context.Context, root string, args ...string) ([]runner.Result, error) {
+	args = slices.Concat([]string{"test", "-json", "-count=1"}, a.args, args)
 	// -count=1 bypasses the test cache: an explicit run must execute.
-	out, runErr := goCommand(ctx, root, append([]string{"test", "-json", "-count=1"}, args...)...).Output()
+	out, runErr := goCommand(ctx, root, args...).Output()
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}

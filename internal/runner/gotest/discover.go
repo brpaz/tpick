@@ -41,7 +41,8 @@ func (a *Adapter) Discover(ctx context.Context, root string) ([]runner.Test, err
 		return nil, err
 	}
 
-	out, err := goCommand(ctx, root, "list", "-e", "-json=Dir,ImportPath,TestGoFiles,XTestGoFiles,Error", "./...").Output()
+	list := slices.Concat([]string{"list", "-e", "-json=Dir,ImportPath,TestGoFiles,XTestGoFiles,Error"}, buildTags(a.args), []string{"./..."})
+	out, err := goCommand(ctx, root, list...).Output()
 	if err != nil {
 		return nil, proc.Error("go list", err)
 	}
@@ -71,6 +72,22 @@ func (a *Adapter) Discover(ctx context.Context, root string) ([]runner.Test, err
 	}
 
 	return tests, errors.Join(errs...)
+}
+
+// buildTags returns the -tags arguments, which decide the files that exist.
+func buildTags(args []string) []string {
+	var tags []string
+	for i, arg := range args {
+		name, _, hasValue := strings.Cut(strings.TrimLeft(arg, "-"), "=")
+		if name != "tags" || !strings.HasPrefix(arg, "-") {
+			continue
+		}
+		tags = append(tags, arg)
+		if !hasValue && i+1 < len(args) {
+			tags = append(tags, args[i+1])
+		}
+	}
+	return tags
 }
 
 func parseFile(root, path, pkg string) ([]runner.Test, error) {

@@ -22,10 +22,10 @@ import (
 )
 
 // Adapter runs the Vitest installed in the project.
-type Adapter struct{}
+type Adapter struct{ args []string }
 
-// New returns a Vitest adapter.
-func New() *Adapter { return &Adapter{} }
+// New returns a Vitest adapter. The args are added to every test run.
+func New(args ...string) *Adapter { return &Adapter{args} }
 
 // Name identifies the runner.
 func (a *Adapter) Name() string { return "vitest" }
@@ -144,6 +144,7 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 	reportFile := filepath.Join(tmp, "report.json")
 
 	args := []string{"run", "--reporter=json", "--outputFile=" + reportFile, "--includeTaskLocation"}
+	args = append(args, a.args...)
 	selected := map[selection]bool{}
 	for _, t := range tests {
 		s := selection{t.File, t.Line}

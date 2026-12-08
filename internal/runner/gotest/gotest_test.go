@@ -172,3 +172,18 @@ func TestRunStopsWhenCancelled(t *testing.T) {
 		t.Fatal("run did not stop")
 	}
 }
+
+func TestExtraArgsApplyToDiscoveryAndRuns(t *testing.T) {
+	root := writeModule(t, map[string]string{
+		"a/a_test.go": "//go:build integration\n\npackage a\n\nimport \"testing\"\n\nfunc TestTagged(t *testing.T) {}\n",
+	})
+	adapter := gotest.New("-tags", "integration")
+
+	tests, err := adapter.Discover(context.Background(), root)
+	require.NoError(t, err)
+	require.Equal(t, []string{"TestTagged"}, names(tests))
+
+	results, err := adapter.Run(context.Background(), root, tests)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]runner.Status{"example.com/sample/a TestTagged": runner.StatusPass}, statuses(results))
+}

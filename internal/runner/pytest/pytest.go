@@ -31,10 +31,10 @@ var plugin []byte
 const pluginModule = "_tester_report"
 
 // Adapter runs the pytest of the project's environment.
-type Adapter struct{}
+type Adapter struct{ args []string }
 
-// New returns a pytest adapter.
-func New() *Adapter { return &Adapter{} }
+// New returns a pytest adapter. The args are added to every test run.
+func New(args ...string) *Adapter { return &Adapter{args} }
 
 // Name identifies the runner.
 func (a *Adapter) Name() string { return "pytest" }
@@ -181,9 +181,9 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 	if err != nil {
 		return nil, err
 	}
-	args := make([]string, len(tests))
-	for i, t := range tests {
-		args[i] = t.File + "::" + t.Name
+	args := slices.Clone(a.args)
+	for _, t := range tests {
+		args = append(args, t.File+"::"+t.Name)
 	}
 	records, out, runErr := invoke(ctx, root, args...)
 

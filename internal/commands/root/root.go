@@ -24,6 +24,9 @@ const (
 	usage = "TUI to discover, fuzzy-pick and run tests"
 )
 
+// runnerNames are the keys accepted in the project configuration.
+var runnerNames = []string{"go", "vitest", "pytest", "cargo", "playwright"}
+
 // options holds the configuration for the root command.
 type options struct {
 	version  string
@@ -65,12 +68,22 @@ func New(opts ...Option) *cli.Command {
 			&cli.BoolFlag{Name: "last", Usage: "rerun the previous selection on startup"},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
+			project, err := config.LoadProject(config.ProjectFile, runnerNames)
+			if err != nil {
+				return err
+			}
 			opts := tui.Options{
-				Root:     ".",
-				Adapters: []runner.Adapter{gotest.New(), vitest.New(), pytest.New(), cargo.New(), playwright.New()},
-				File:     cmd.String("file"),
-				Line:     cmd.Int("line"),
-				Last:     cmd.Bool("last"),
+				Root: ".",
+				Adapters: []runner.Adapter{
+					gotest.New(project.Args["go"]...),
+					vitest.New(project.Args["vitest"]...),
+					pytest.New(project.Args["pytest"]...),
+					cargo.New(project.Args["cargo"]...),
+					playwright.New(project.Args["playwright"]...),
+				},
+				File: cmd.String("file"),
+				Line: cmd.Int("line"),
+				Last: cmd.Bool("last"),
 			}
 			// Without a cache directory only --last is unavailable.
 			if dir, err := os.UserCacheDir(); err == nil {

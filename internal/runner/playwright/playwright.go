@@ -21,10 +21,10 @@ import (
 )
 
 // Adapter runs the Playwright Test installed in the project.
-type Adapter struct{}
+type Adapter struct{ args []string }
 
-// New returns a Playwright adapter.
-func New() *Adapter { return &Adapter{} }
+// New returns a Playwright adapter. The args are added to every test run.
+func New(args ...string) *Adapter { return &Adapter{args} }
 
 // Name identifies the runner.
 func (a *Adapter) Name() string { return "playwright" }
@@ -175,7 +175,7 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 		return nil, err
 	}
 
-	var args []string
+	args := slices.Clone(a.args)
 	selected := map[selection]bool{}
 	for _, t := range tests {
 		s := selection{t.File, t.Line}

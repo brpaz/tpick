@@ -32,13 +32,13 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 		var invocations [][]string
 		switch selected, ok := names[t.id()]; {
 		case ok:
-			invocations = [][]string{append(append(t.flags(), "--", "--exact"), selected...)}
+			invocations = [][]string{slices.Concat(t.flags(), a.args, []string{"--", "--exact"}, selected)}
 		case len(tests) > 0:
 			continue
 		default:
-			invocations = [][]string{t.flags()}
+			invocations = [][]string{slices.Concat(t.flags(), a.args)}
 			if t.doctest {
-				invocations = append(invocations, []string{"test", "--package", t.pkg, "--doc"})
+				invocations = append(invocations, slices.Concat([]string{"test", "--package", t.pkg, "--doc"}, a.args))
 			}
 		}
 

@@ -13,7 +13,7 @@
 - `internal/runner/node`: locates project-installed Node binaries.
 - `internal/runner/proc`: command execution and cancellation shared by the adapters.
 - `internal/history`: last run per project, stored in the user cache directory.
-- `internal/config`: user configuration file.
+- `internal/config`: user configuration file and per-project `.tester.toml`.
 - `internal/editor`: builds the command that opens a file at a line.
 
 Decisions are recorded in [`decisions/`](decisions/).

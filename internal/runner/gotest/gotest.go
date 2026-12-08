@@ -11,10 +11,10 @@ import (
 )
 
 // Adapter runs Go tests with the go toolchain found in PATH.
-type Adapter struct{}
+type Adapter struct{ args []string }
 
-// New returns a Go test adapter.
-func New() *Adapter { return &Adapter{} }
+// New returns a Go test adapter. The args are added to every test run.
+func New(args ...string) *Adapter { return &Adapter{args} }
 
 // Name identifies the runner.
 func (a *Adapter) Name() string { return "go" }

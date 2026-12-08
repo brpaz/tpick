@@ -15,10 +15,10 @@ import (
 )
 
 // Adapter runs Rust tests with the cargo found in PATH.
-type Adapter struct{}
+type Adapter struct{ args []string }
 
-// New returns a cargo adapter.
-func New() *Adapter { return &Adapter{} }
+// New returns a cargo adapter. The args are added to every test run.
+func New(args ...string) *Adapter { return &Adapter{args} }
 
 // Name identifies the runner.
 func (a *Adapter) Name() string { return "cargo" }

@@ -39,6 +39,21 @@ tester --file ./pkg/foo_test.go --line 42  # run the test at line 42
 tester --last                              # rerun the previous selection
 ```
 
+### Extra arguments
+
+`.tester.toml`, in the directory `tester` runs from, adds arguments to each runner's test command:
+
+```toml
+[args]
+go = ["-race", "-tags=integration"]
+cargo = ["--features", "foo"]
+pytest = ["-x"]
+vitest = ["--coverage"]
+playwright = ["--project=chromium", "--headed"]
+```
+
+They apply to test runs. Discovery also honours Go's `-tags`. Cargo arguments go before `--`, so they cannot target the test harness.
+
 ### Opening files
 
 Set the editor in `~/.config/tester/config.toml` (Linux; the OS config directory elsewhere):
