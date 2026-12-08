@@ -91,7 +91,7 @@ func invocations(tests []runner.Test) []invocation {
 func (a *Adapter) goTest(ctx context.Context, root string, args ...string) ([]runner.Result, error) {
 	args = slices.Concat([]string{"test", "-json", "-count=1"}, a.args, args)
 	// -count=1 bypasses the test cache: an explicit run must execute.
-	out, runErr := goCommand(ctx, root, args...).Output()
+	out, runErr := proc.Output(goCommand(ctx, root, args...))
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
@@ -105,6 +105,10 @@ func (a *Adapter) goTest(ctx context.Context, root string, args ...string) ([]ru
 	// results, the command itself went wrong.
 	failed := slices.ContainsFunc(results, func(r runner.Result) bool { return r.Status == runner.StatusFail })
 	var exitErr *exec.ExitError
+	// A directory of a module can hold no Go package at all.
+	if errors.As(runErr, &exitErr) && len(results) == 0 && bytes.Contains(exitErr.Stderr, []byte("matched no packages")) {
+		return nil, nil
+	}
 	if runErr != nil && (!errors.As(runErr, &exitErr) || !failed) {
 		return results, proc.Error("go test", runErr)
 	}

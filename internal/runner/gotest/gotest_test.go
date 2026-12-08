@@ -265,3 +265,15 @@ func TestRunSelectedSubtests(t *testing.T) {
 	// A selected parent covers its subtests, computed names included.
 	assert.Len(t, run("TestMap", "TestMap/first"), 5)
 }
+
+func TestRunAllInADirectoryWithoutPackages(t *testing.T) {
+	root := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(root, "go.mod"), []byte("module demo\n\ngo 1.26\n"), 0o600))
+	web := filepath.Join(root, "web")
+	require.NoError(t, os.Mkdir(web, 0o750))
+
+	results, err := gotest.New().Run(context.Background(), web, nil)
+
+	require.NoError(t, err)
+	assert.Empty(t, results)
+}
