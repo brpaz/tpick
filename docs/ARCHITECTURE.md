@@ -8,6 +8,7 @@
 - `internal/runner/gotest`: Go adapter. Discovers by parsing the files `go list` reports (no compilation, gives file and line); runs `go test -json` once per package.
 - `internal/runner/vitest`: Vitest adapter. Uses `vitest list` and the JSON reporter; selects tests by `file:line`.
 - `internal/runner/pytest`: pytest adapter. Loads an embedded plugin that records tests and outcomes as JSON lines; selects tests by node id.
+- `internal/runner/cargo`: Rust adapter. Discovers by following `mod` declarations from the targets `cargo metadata` reports (no compilation); runs `cargo test` once per target and parses its text output.
 - `internal/runner/proc`: command execution and cancellation shared by the adapters.
 - `internal/history`: last run per project, stored in the user cache directory.
 - `internal/config`: user configuration file.

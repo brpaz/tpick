@@ -11,6 +11,7 @@ import (
 	"github.com/brpaz/tester/internal/editor"
 	"github.com/brpaz/tester/internal/history"
 	"github.com/brpaz/tester/internal/runner"
+	"github.com/brpaz/tester/internal/runner/cargo"
 	"github.com/brpaz/tester/internal/runner/gotest"
 	"github.com/brpaz/tester/internal/runner/pytest"
 	"github.com/brpaz/tester/internal/runner/vitest"
@@ -65,7 +66,7 @@ func New(opts ...Option) *cli.Command {
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			opts := tui.Options{
 				Root:     ".",
-				Adapters: []runner.Adapter{gotest.New(), vitest.New(), pytest.New()},
+				Adapters: []runner.Adapter{gotest.New(), vitest.New(), pytest.New(), cargo.New()},
 				File:     cmd.String("file"),
 				Line:     cmd.Int("line"),
 				Last:     cmd.Bool("last"),
