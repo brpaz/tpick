@@ -1,9 +1,9 @@
-# tester
+# tpick
 
-![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/brpaz/tester?style=for-the-badge)
-![Go Report Card](https://goreportcard.com/badge/github.com/brpaz/tester?style=for-the-badge)
-![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/brpaz/brpaz/tester/ci.yml?branch=main&style=for-the-badge)](https://github.com/brpaz/tester/actions)
-![License](https://img.shields.io/github/license/brpaz/tester?style=for-the-badge)](./LICENSE)
+![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/brpaz/tpick?style=for-the-badge)
+![Go Report Card](https://goreportcard.com/badge/github.com/brpaz/tpick?style=for-the-badge)
+![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/brpaz/brpaz/tpick/ci.yml?branch=main&style=for-the-badge)](https://github.com/brpaz/tpick/actions)
+![License](https://img.shields.io/github/license/brpaz/tpick?style=for-the-badge)](./LICENSE)
 
 > TUI to discover, fuzzy-pick and run tests
 
@@ -15,7 +15,7 @@ TBD
 
 ## Usage
 
-Run `tester` in the root of a Go, Rust, Vitest, Playwright or pytest project.
+Run `tpick` in the root of a Go, Rust, Vitest, Playwright or pytest project.
 
 - Vitest 3 or later must be installed in the project.
 - Playwright tests run headless in every project of `playwright.config.*`; the browsers must be installed.
@@ -34,14 +34,14 @@ Run `tester` in the root of a Go, Rust, Vitest, Playwright or pytest project.
 | `q` | Quit |
 
 ```sh
-tester --file ./pkg/foo_test.go            # run a file
-tester --file ./pkg/foo_test.go --line 42  # run the test at line 42
-tester --last                              # rerun the previous selection
+tpick --file ./pkg/foo_test.go            # run a file
+tpick --file ./pkg/foo_test.go --line 42  # run the test at line 42
+tpick --last                              # rerun the previous selection
 ```
 
 ### Extra arguments
 
-`.tester.toml`, in the directory `tester` runs from, adds arguments to each runner's test command:
+`.tpick.toml`, in the directory `tpick` runs from, adds arguments to each runner's test command:
 
 ```toml
 [args]
@@ -56,7 +56,7 @@ They apply to test runs. Discovery also honours Go's `-tags`. Cargo arguments go
 
 ### Opening files
 
-Set the editor in `~/.config/tester/config.toml` (Linux; the OS config directory elsewhere):
+Set the editor in `~/.config/tpick/config.toml` (Linux; the OS config directory elsewhere):
 
 ```toml
 editor = "zed {file}:{line}"
@@ -67,13 +67,13 @@ The value is split on spaces and run without a shell. When unset, `$VISUAL` then
 
 ### Editor integration
 
-Any editor that can run a shell command with the current file and line can use `tester`. Add the command to the editor's task or keymap configuration, run it from the project root, and replace `<file>` and `<line>` with the editor's variables:
+Any editor that can run a shell command with the current file and line can use `tpick`. Add the command to the editor's task or keymap configuration, run it from the project root, and replace `<file>` and `<line>` with the editor's variables:
 
 | Action | Command |
 |---|---|
-| Test at cursor | `tester --file <file> --line <line>` |
-| Test file | `tester --file <file>` |
-| Repeat last run | `tester --last` |
+| Test at cursor | `tpick --file <file> --line <line>` |
+| Test file | `tpick --file <file>` |
+| Repeat last run | `tpick --last` |
 
 ## 🤝 Contributing
 
@@ -100,5 +100,5 @@ Distributed under the MIT License. See [LICENSE](LICENSE) file for details.
 ## 📩 Contact
 
 - 📧 **Email**: [oss@brunopaz.dev](mailto:oss@brunopaz.dev)
-- 🐞 **Issues**: [GitHub Issues](https://github.com/brpaz/tester/issues)
-- 🖇️ **Source**: [https://github.com/brpaz/tester](https://github.com/brpaz/tester)
+- 🐞 **Issues**: [GitHub Issues](https://github.com/brpaz/tpick/issues)
+- 🖇️ **Source**: [https://github.com/brpaz/tpick](https://github.com/brpaz/tpick)

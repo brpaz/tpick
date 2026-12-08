@@ -1,6 +1,6 @@
 # Architecture
 
-- `cmd/tester`: entry point, injects build metadata.
+- `cmd/tpick`: entry point, injects build metadata.
 - `internal/app`: composition root.
 - `internal/commands/root`: CLI definition; running without a sub-command opens the TUI with the available adapters.
 - `internal/tui`: Bubble Tea fuzzy picker and results view. Depends only on the `runner` contract.
@@ -13,7 +13,7 @@
 - `internal/runner/node`: locates project-installed Node binaries.
 - `internal/runner/proc`: command execution and cancellation shared by the adapters.
 - `internal/history`: last run per project, stored in the user cache directory.
-- `internal/config`: user configuration file and per-project `.tester.toml`.
+- `internal/config`: user configuration file and per-project `.tpick.toml`.
 - `internal/editor`: builds the command that opens a file at a line.
 
 Decisions are recorded in [`decisions/`](decisions/).

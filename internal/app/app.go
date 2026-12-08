@@ -3,10 +3,10 @@ package app
 import (
 	"context"
 
-	rootcmd "github.com/brpaz/tester/internal/commands/root"
+	rootcmd "github.com/brpaz/tpick/internal/commands/root"
 )
 
-// App is the composition root for the tester CLI.
+// App is the composition root for the tpick CLI.
 type App struct {
 	Info VersionInfo
 }

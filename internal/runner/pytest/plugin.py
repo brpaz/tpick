@@ -1,4 +1,4 @@
-"""Writes collected tests and their outcomes as JSON lines to $TESTER_REPORT."""
+"""Writes collected tests and their outcomes as JSON lines to $TPICK_REPORT."""
 
 import json
 import os
@@ -10,7 +10,7 @@ def _emit(**record):
     # Under pytest-xdist the controller receives every report, so workers stay quiet.
     if hasattr(_config, "workerinput"):
         return
-    with open(os.environ["TESTER_REPORT"], "a", encoding="utf-8") as report:
+    with open(os.environ["TPICK_REPORT"], "a", encoding="utf-8") as report:
         report.write(json.dumps(record) + "\n")
 
 

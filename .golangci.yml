@@ -24,7 +24,7 @@ formatters:
         - standard
         - default
         - blank
-        - prefix(github.com/brpaz/tester)
+        - prefix(github.com/brpaz/tpick)
         - dot
         - alias
         - localmodule

@@ -19,8 +19,8 @@ import (
 	// Embeds the reporting plugin.
 	_ "embed"
 
-	"github.com/brpaz/tester/internal/runner"
-	"github.com/brpaz/tester/internal/runner/proc"
+	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/runner/proc"
 )
 
 // plugin reports what pytest's own output formats lack, such as line numbers.
@@ -28,7 +28,7 @@ import (
 //go:embed plugin.py
 var plugin []byte
 
-const pluginModule = "_tester_report"
+const pluginModule = "_tpick_report"
 
 // Adapter runs the pytest of the project's environment.
 type Adapter struct{ args []string }
@@ -88,7 +88,7 @@ type record struct {
 // invoke runs pytest with the reporting plugin and returns what it recorded,
 // along with the command's output and error.
 func invoke(ctx context.Context, root string, args ...string) ([]record, []byte, error) {
-	tmp, err := os.MkdirTemp("", "tester-pytest-")
+	tmp, err := os.MkdirTemp("", "tpick-pytest-")
 	if err != nil {
 		return nil, nil, err
 	}
@@ -104,7 +104,7 @@ func invoke(ctx context.Context, root string, args ...string) ([]record, []byte,
 	if current := os.Getenv("PYTHONPATH"); current != "" {
 		pythonPath += string(os.PathListSeparator) + current
 	}
-	cmd.Env = append(os.Environ(), "PYTHONPATH="+pythonPath, "TESTER_REPORT="+report)
+	cmd.Env = append(os.Environ(), "PYTHONPATH="+pythonPath, "TPICK_REPORT="+report)
 	out, runErr := cmd.CombinedOutput()
 	if ctx.Err() != nil {
 		return nil, nil, ctx.Err()

@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/brpaz/tester/internal/editor"
+	"github.com/brpaz/tpick/internal/editor"
 )
 
 func TestCommand(t *testing.T) {

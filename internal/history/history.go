@@ -10,7 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/brpaz/tester/internal/runner"
+	"github.com/brpaz/tpick/internal/runner"
 )
 
 // Run is a selection of tests that was executed.

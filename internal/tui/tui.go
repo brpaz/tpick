@@ -13,7 +13,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/brpaz/tester/internal/runner"
+	"github.com/brpaz/tpick/internal/runner"
 )
 
 type item struct {
@@ -65,7 +65,7 @@ type model struct {
 func newModel(ctx context.Context, opts Options) model {
 	root, adapters := opts.Root, opts.Adapters
 	l := list.New(nil, list.NewDefaultDelegate(), 0, 0)
-	l.Title = "tester"
+	l.Title = "tpick"
 	l.SetStatusBarItemName("test", "tests")
 	l.AdditionalShortHelpKeys = func() []key.Binding {
 		return []key.Binding{

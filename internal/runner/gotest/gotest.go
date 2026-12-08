@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/brpaz/tester/internal/runner/proc"
+	"github.com/brpaz/tpick/internal/runner/proc"
 )
 
 // Adapter runs Go tests with the go toolchain found in PATH.

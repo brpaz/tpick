@@ -6,8 +6,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/brpaz/tester/internal/history"
-	"github.com/brpaz/tester/internal/runner"
+	"github.com/brpaz/tpick/internal/history"
+	"github.com/brpaz/tpick/internal/runner"
 )
 
 func TestLastRunIsKeptPerProject(t *testing.T) {

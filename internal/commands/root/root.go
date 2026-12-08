@@ -7,20 +7,20 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/brpaz/tester/internal/config"
-	"github.com/brpaz/tester/internal/editor"
-	"github.com/brpaz/tester/internal/history"
-	"github.com/brpaz/tester/internal/runner"
-	"github.com/brpaz/tester/internal/runner/cargo"
-	"github.com/brpaz/tester/internal/runner/gotest"
-	"github.com/brpaz/tester/internal/runner/playwright"
-	"github.com/brpaz/tester/internal/runner/pytest"
-	"github.com/brpaz/tester/internal/runner/vitest"
-	"github.com/brpaz/tester/internal/tui"
+	"github.com/brpaz/tpick/internal/config"
+	"github.com/brpaz/tpick/internal/editor"
+	"github.com/brpaz/tpick/internal/history"
+	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/runner/cargo"
+	"github.com/brpaz/tpick/internal/runner/gotest"
+	"github.com/brpaz/tpick/internal/runner/playwright"
+	"github.com/brpaz/tpick/internal/runner/pytest"
+	"github.com/brpaz/tpick/internal/runner/vitest"
+	"github.com/brpaz/tpick/internal/tui"
 )
 
 const (
-	Name  = "tester"
+	Name  = "tpick"
 	usage = "TUI to discover, fuzzy-pick and run tests"
 )
 

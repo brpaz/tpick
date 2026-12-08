@@ -15,9 +15,9 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/brpaz/tester/internal/runner"
-	"github.com/brpaz/tester/internal/runner/node"
-	"github.com/brpaz/tester/internal/runner/proc"
+	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/runner/node"
+	"github.com/brpaz/tpick/internal/runner/proc"
 )
 
 // Adapter runs the Playwright Test installed in the project.
@@ -80,7 +80,7 @@ func invoke(ctx context.Context, root string, args ...string) (report, error) {
 	if err != nil {
 		return rep, err
 	}
-	tmp, err := os.MkdirTemp("", "tester-playwright-")
+	tmp, err := os.MkdirTemp("", "tpick-playwright-")
 	if err != nil {
 		return rep, err
 	}

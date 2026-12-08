@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/brpaz/tester/internal/runner"
-	"github.com/brpaz/tester/internal/runner/vitest"
+	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/runner/vitest"
 )
 
 // project creates a project whose "vitest" is a script printing canned output,

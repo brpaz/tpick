@@ -10,7 +10,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/brpaz/tester/internal/runner"
+	"github.com/brpaz/tpick/internal/runner"
 )
 
 // Editor builds the command that opens a file at a line.

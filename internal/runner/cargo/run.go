@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/brpaz/tester/internal/runner"
-	"github.com/brpaz/tester/internal/runner/proc"
+	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/runner/proc"
 )
 
 // Run invokes cargo once per target, so that every result can be attributed to

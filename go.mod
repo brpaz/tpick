@@ -1,4 +1,4 @@
-module github.com/brpaz/tester
+module github.com/brpaz/tpick
 
 go 1.26.0
 

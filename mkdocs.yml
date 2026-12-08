@@ -1,4 +1,4 @@
-site_name: tester Documentation
+site_name: tpick Documentation
 theme: material
 plugins:
   - search

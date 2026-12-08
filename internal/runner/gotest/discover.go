@@ -17,8 +17,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/brpaz/tester/internal/runner"
-	"github.com/brpaz/tester/internal/runner/proc"
+	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/runner/proc"
 )
 
 type listedPackage struct {

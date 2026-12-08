@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/brpaz/tester/internal/config"
+	"github.com/brpaz/tpick/internal/config"
 )
 
 func TestLoad(t *testing.T) {

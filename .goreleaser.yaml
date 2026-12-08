@@ -23,7 +23,7 @@ builds:
       - -X main.Version={{ .Version }}
       - -X main.BuildDate={{ .Date }}
       - -X main.Commit={{ .Commit }}
-    main: ./cmd/tester
+    main: ./cmd/tpick
 
 archives:
   - formats: [tar.gz]

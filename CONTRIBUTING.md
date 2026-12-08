@@ -36,8 +36,8 @@ Issues and feature requests can be reported by opening a new issue on [GitHub](/
 
 Please use the appropriate templates when opening an issue:
 
-- **[Bug Report](https://github.com/brpaz/tester/issues/new?template=bug-report.yml)**: For reporting bugs or unexpected behavior
-- **[Feature Request](https://github.com/brpaz/tester/issues/new?template=feature-request.yml)**: For suggesting new features or improvements
+- **[Bug Report](https://github.com/brpaz/tpick/issues/new?template=bug-report.yml)**: For reporting bugs or unexpected behavior
+- **[Feature Request](https://github.com/brpaz/tpick/issues/new?template=feature-request.yml)**: For suggesting new features or improvements
 
 ### Before Opening an Issue
 
@@ -59,8 +59,8 @@ It´s recommended to use Devenv to ensure a consistent development environment b
 ### Starting Devenv Shell
 
 ```bash
-git clone https://github.com/brpaz/tester.git
-cd tester
+git clone https://github.com/brpaz/tpick.git
+cd tpick
 direnv allow
 ```
 

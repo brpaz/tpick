@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/brpaz/tester/internal/runner"
-	"github.com/brpaz/tester/internal/runner/proc"
+	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/runner/proc"
 )
 
 // Run invokes "go test" once per package, so that a test name selected in one

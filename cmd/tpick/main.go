@@ -6,7 +6,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/brpaz/tester/internal/app"
+	"github.com/brpaz/tpick/internal/app"
 )
 
 var (

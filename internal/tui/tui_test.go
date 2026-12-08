@@ -12,8 +12,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/brpaz/tester/internal/history"
-	"github.com/brpaz/tester/internal/runner"
+	"github.com/brpaz/tpick/internal/history"
+	"github.com/brpaz/tpick/internal/runner"
 )
 
 type stubAdapter struct {

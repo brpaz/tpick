@@ -11,7 +11,7 @@ vars:
   COMMIT:
     sh: git rev-parse --short HEAD || echo "n/a"
 
-  IMAGE_NAME: tester:local-dev
+  IMAGE_NAME: tpick:local-dev
 
 dotenv:
   - .env

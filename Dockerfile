@@ -49,7 +49,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
   -a \
   -trimpath \
   -ldflags="-w -s -X main.Version=${VERSION} -X main.BuildDate=${BUILD_DATE} -X main.Commit=${VCS_REF}" \
-  -o /build/tester ./cmd/tester
+  -o /build/tpick ./cmd/tpick
 
 # ==============================
 # --- Development Stage ---
@@ -72,7 +72,7 @@ COPY . .
 
 USER appuser
 
-CMD ["go", "run", "./cmd/tester"]
+CMD ["go", "run", "./cmd/tpick"]
 
 # ==============================
 # --- Production Stage ---
@@ -91,15 +91,15 @@ RUN addgroup -g ${GID} -S appgroup && \
 
 RUN apk --no-cache add ca-certificates curl
 
-COPY --from=builder --chmod=755 /build/tester /usr/local/bin/tester
+COPY --from=builder --chmod=755 /build/tpick /usr/local/bin/tpick
 
 USER appuser
 
-LABEL org.opencontainers.image.title="tester" \
+LABEL org.opencontainers.image.title="tpick" \
   org.opencontainers.image.version="${VERSION}" \
   org.opencontainers.image.created="${BUILD_DATE}" \
   org.opencontainers.image.revision="${VCS_REF}" \
   org.opencontainers.image.description="TUI to discover, fuzzy-pick and run tests" \
-  org.opencontainers.image.source="https://github.com/brpaz/tester"
+  org.opencontainers.image.source="https://github.com/brpaz/tpick"
 
-ENTRYPOINT ["tester"]
+ENTRYPOINT ["tpick"]

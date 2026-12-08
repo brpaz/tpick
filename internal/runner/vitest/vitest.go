@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/brpaz/tester/internal/runner"
-	"github.com/brpaz/tester/internal/runner/node"
-	"github.com/brpaz/tester/internal/runner/proc"
+	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/runner/node"
+	"github.com/brpaz/tpick/internal/runner/proc"
 )
 
 // Adapter runs the Vitest installed in the project.
@@ -136,7 +136,7 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 		return nil, err
 	}
 
-	tmp, err := os.MkdirTemp("", "tester-vitest-")
+	tmp, err := os.MkdirTemp("", "tpick-vitest-")
 	if err != nil {
 		return nil, err
 	}

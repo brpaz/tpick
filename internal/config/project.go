@@ -11,7 +11,7 @@ import (
 )
 
 // ProjectFile is the name of the per-project configuration file.
-const ProjectFile = ".tester.toml"
+const ProjectFile = ".tpick.toml"
 
 // Project is the configuration of one project.
 type Project struct {

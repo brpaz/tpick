@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brpaz/tester/internal/runner"
-	"github.com/brpaz/tester/internal/runner/proc"
+	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/runner/proc"
 )
 
 // Adapter runs Rust tests with the cargo found in PATH.
@@ -128,7 +128,7 @@ func (a *Adapter) Discover(ctx context.Context, root string) ([]runner.Test, err
 		}
 		for _, f := range found {
 			file := relative(root, f.file)
-			// A workspace can be larger than the directory tester runs in.
+			// A workspace can be larger than the directory tpick runs in.
 			if filepath.IsLocal(file) {
 				tests = append(tests, runner.Test{Name: f.name, Package: t.id(), File: file, Line: f.line})
 			}
