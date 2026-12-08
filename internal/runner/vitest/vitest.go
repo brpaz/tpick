@@ -78,7 +78,7 @@ func (a *Adapter) Discover(ctx context.Context, root string) ([]runner.Test, err
 		return nil, err
 	}
 
-	out, err := proc.Command(ctx, root, bin, "list", "--json", "--includeTaskLocation").Output()
+	out, err := proc.Output(proc.Command(ctx, root, bin, "list", "--json", "--includeTaskLocation"))
 	if err != nil {
 		return nil, proc.Error("vitest list", err)
 	}
@@ -136,6 +136,13 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 		return nil, err
 	}
 
+	if len(tests) > 0 {
+		current, discoverErr := a.Discover(ctx, root)
+		if tests, err = runner.Relocate(tests, current, discoverErr != nil); err != nil {
+			return nil, err
+		}
+	}
+
 	tmp, err := os.MkdirTemp("", "tpick-vitest-")
 	if err != nil {
 		return nil, err
@@ -150,11 +157,12 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 		s := selection{t.File, t.Line}
 		if !selected[s] {
 			selected[s] = true
-			args = append(args, fmt.Sprintf("%s:%d", t.File, t.Line))
+			// Filters match any part of a path, so only the full one names one file.
+			args = append(args, fmt.Sprintf("%s:%d", filepath.Join(root, t.File), t.Line))
 		}
 	}
 
-	out, runErr := proc.Command(ctx, root, bin, args...).CombinedOutput()
+	out, runErr := proc.CombinedOutput(proc.Command(ctx, root, bin, args...))
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
@@ -166,7 +174,13 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 	if err := json.Unmarshal(data, &rep); err != nil {
 		return nil, fmt.Errorf("decode vitest report: %w", err)
 	}
-	return results(root, rep, selected), nil
+	found := results(root, rep, selected)
+	// Coverage thresholds and unhandled errors fail a run without failing a test.
+	failed := slices.ContainsFunc(found, func(r runner.Result) bool { return r.Status == runner.StatusFail })
+	if runErr != nil && !failed {
+		return found, fmt.Errorf("vitest run: %w: %s", runErr, strings.TrimSpace(string(out)))
+	}
+	return found, nil
 }
 
 // results converts the report, keeping only the selected tests: Vitest also

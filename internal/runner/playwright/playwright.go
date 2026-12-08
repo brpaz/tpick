@@ -89,7 +89,7 @@ func invoke(ctx context.Context, root string, args ...string) (report, error) {
 
 	cmd := proc.Command(ctx, root, bin, append([]string{"test", "--reporter=json"}, args...)...)
 	cmd.Env = append(os.Environ(), "PLAYWRIGHT_JSON_OUTPUT_FILE="+file)
-	out, runErr := cmd.CombinedOutput()
+	out, runErr := proc.CombinedOutput(cmd)
 	if ctx.Err() != nil {
 		return rep, ctx.Err()
 	}
@@ -175,14 +175,21 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 		return nil, err
 	}
 
+	if len(tests) > 0 {
+		current, discoverErr := a.Discover(ctx, root)
+		if tests, err = runner.Relocate(tests, current, discoverErr != nil); err != nil {
+			return nil, err
+		}
+	}
+
 	args := slices.Clone(a.args)
 	selected := map[selection]bool{}
 	for _, t := range tests {
 		s := selection{t.File, t.Line}
 		if !selected[s] {
 			selected[s] = true
-			// File filters are regular expressions.
-			args = append(args, fmt.Sprintf("%s:%d", regexp.QuoteMeta(t.File), t.Line))
+			// File filters are regular expressions matched against the full path.
+			args = append(args, fmt.Sprintf("^%s:%d", regexp.QuoteMeta(filepath.Join(root, t.File)), t.Line))
 		}
 	}
 

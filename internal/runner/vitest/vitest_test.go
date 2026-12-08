@@ -75,6 +75,15 @@ func TestRunReportsOnlyTheSelection(t *testing.T) {
 	assert.Contains(t, string(args), "src/a.test.ts:7")
 }
 
+func TestRunFailingWithoutAFailedTest(t *testing.T) {
+	root := project(t, "[]", `{"testResults":[{"name":"ROOT/a.test.ts","status":"passed","assertionResults":[{"title":"ok","status":"passed"}]}]}`)
+
+	results, err := vitest.New().Run(context.Background(), root, nil)
+
+	assert.ErrorContains(t, err, "vitest run")
+	assert.Len(t, results, 1)
+}
+
 func TestMissingInstallation(t *testing.T) {
 	_, err := vitest.New().Discover(context.Background(), t.TempDir())
 

@@ -9,10 +9,10 @@
 - `internal/tui`: Bubble Tea fuzzy picker and results view. Depends only on the `runner` contract.
 - `internal/runner`: `Adapter` interface and the `Test` / `Result` types.
 - `internal/runner/gotest`: Go adapter. Discovers by parsing the files `go list` reports (no compilation, gives file and line, including subtests named in the source); runs `go test -json` once per package.
-- `internal/runner/vitest`: Vitest adapter. Uses `vitest list` and the JSON reporter; selects tests by `file:line`.
+- `internal/runner/vitest`: Vitest adapter. Uses `vitest list` and the JSON reporter; selects tests by `file:line`, rediscovering first so that edits do not shift the selection.
 - `internal/runner/pytest`: pytest adapter. Loads an embedded plugin that records tests and outcomes as JSON lines; selects tests by node id.
 - `internal/runner/cargo`: Rust adapter. Discovers by following `mod` declarations from the targets `cargo metadata` reports (no compilation); runs `cargo test` once per target and parses its text output.
-- `internal/runner/playwright`: Playwright Test adapter. Uses `--list` and the JSON reporter; selects tests by `file:line`.
+- `internal/runner/playwright`: Playwright Test adapter. Uses `--list` and the JSON reporter; selects tests by `file:line`, rediscovering first so that edits do not shift the selection.
 - `internal/runner/node`: locates project-installed Node binaries.
 - `internal/runner/proc`: command execution and cancellation shared by the adapters.
 - `internal/history`: last run per project, stored in the user cache directory.

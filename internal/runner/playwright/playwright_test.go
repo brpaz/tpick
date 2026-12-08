@@ -6,6 +6,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -53,7 +54,7 @@ func TestDiscoverListsEachSpecOnce(t *testing.T) {
 func TestRunReportsEachProject(t *testing.T) {
 	root := project(t, report)
 
-	results, err := playwright.New("--headed").Run(context.Background(), root, []runner.Test{{File: "e2e/a.spec.ts", Line: 5}})
+	results, err := playwright.New("--headed").Run(context.Background(), root, []runner.Test{{Name: "math > fails", File: "e2e/a.spec.ts", Line: 2}})
 
 	require.NoError(t, err)
 	require.Len(t, results, 2)
@@ -65,7 +66,8 @@ func TestRunReportsEachProject(t *testing.T) {
 
 	args, err := os.ReadFile(filepath.Join(root, "args"))
 	require.NoError(t, err)
-	assert.Contains(t, string(args), `--headed e2e/a\.spec\.ts:5`)
+	// The line is the current one, and the filter names this file only.
+	assert.Contains(t, string(args), "--headed ^"+regexp.QuoteMeta(filepath.Join(root, "e2e", "a.spec.ts"))+":5")
 }
 
 func TestLoadErrors(t *testing.T) {
