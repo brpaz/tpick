@@ -238,3 +238,18 @@ func TestOpenFromPickerAndFailures(t *testing.T) {
 		"/proj/pay/pay_test.go:5",
 	}, opened)
 }
+
+func TestLinePicksTheInnermostTest(t *testing.T) {
+	tests := []runner.Test{
+		{Name: "TestA", File: "a_test.go", Line: 5, End: 20},
+		{Name: "TestA/one", File: "a_test.go", Line: 8, End: 8},
+		{Name: "TestB", File: "a_test.go", Line: 30, End: 40},
+	}
+	for line, want := range map[int][]runner.Test{8: tests[1:2], 12: tests[:1], 25: tests} {
+		var ran [][]runner.Test
+
+		launch(Options{Root: ".", Adapters: []runner.Adapter{stubAdapter{tests: tests, ran: &ran}}, File: "a_test.go", Line: line})
+
+		assert.Equal(t, [][]runner.Test{want}, ran, "line %d", line)
+	}
+}

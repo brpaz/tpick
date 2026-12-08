@@ -27,8 +27,8 @@ func (m *model) startInitial() tea.Cmd {
 	return nil
 }
 
-// startFile runs the tests of file. A positive line narrows the run to the test
-// declared at or above it.
+// startFile runs the tests of file. A positive line narrows the run to the
+// innermost test around it, or, when ends are unknown, the one declared above.
 func (m *model) startFile(file string, line int) tea.Cmd {
 	want := resolve(file)
 
@@ -44,11 +44,12 @@ func (m *model) startFile(file string, line int) tea.Cmd {
 
 	var nearest *item
 	for _, i := range matches {
-		if i.test.Line <= line && (nearest == nil || i.test.Line > nearest.test.Line) {
+		inside := i.test.Line <= line && (i.test.End == 0 || line <= i.test.End)
+		if inside && (nearest == nil || i.test.Line > nearest.test.Line) {
 			nearest = &i
 		}
 	}
-	// A line above the first test means the whole file.
+	// A line outside every test means the whole file.
 	if nearest != nil {
 		return m.start(nearest.test.Name, []target{{nearest.adapter, []runner.Test{nearest.test}}})
 	}

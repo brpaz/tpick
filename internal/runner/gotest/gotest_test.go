@@ -76,8 +76,8 @@ func TestDiscover(t *testing.T) {
 	tests, err := gotest.New().Discover(context.Background(), root)
 
 	require.NoError(t, err)
-	assert.ElementsMatch(t, []string{"TestOK", "TestOKToo", "TestBad", "TestSkipped", "FuzzThing", "Example_run", "TestExternal"}, names(tests))
-	assert.Equal(t, runner.Test{Name: "TestOK", Package: "example.com/sample/a", File: filepath.Join("a", "a_test.go"), Line: 9}, tests[0])
+	assert.ElementsMatch(t, []string{"TestOK", "TestOK/sub_case", "TestOKToo", "TestBad", "TestSkipped", "FuzzThing", "Example_run", "TestExternal"}, names(tests))
+	assert.Equal(t, runner.Test{Name: "TestOK", Package: "example.com/sample/a", File: filepath.Join("a", "a_test.go"), Line: 9, End: 9}, tests[0])
 }
 
 func TestDiscoverKeepsReadableFilesOnSyntaxError(t *testing.T) {
@@ -186,4 +186,80 @@ func TestExtraArgsApplyToDiscoveryAndRuns(t *testing.T) {
 	results, err := adapter.Run(context.Background(), root, tests)
 	require.NoError(t, err)
 	assert.Equal(t, map[string]runner.Status{"example.com/sample/a TestTagged": runner.StatusPass}, statuses(results))
+}
+
+const subtestSource = `package a
+
+import "testing"
+
+var shared = []string{"from package var"}
+
+func TestTable(t *testing.T) {
+	cases := []struct {
+		name string
+		n    int
+	}{
+		{name: "keyed case", n: 1},
+		{"positional (case)", 2},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Run("nested", func(t *testing.T) {})
+		})
+	}
+}
+
+func TestMap(t *testing.T) {
+	for name := range map[string]int{
+		"first": 1,
+		"second": 2,
+	} {
+		t.Run(name, func(t *testing.T) {})
+	}
+	for _, v := range shared {
+		t.Run(v, func(t *testing.T) {})
+	}
+	t.Run("comp" + "uted", func(t *testing.T) {})
+}
+`
+
+func TestDiscoverSubtests(t *testing.T) {
+	root := writeModule(t, map[string]string{"a/a_test.go": subtestSource})
+
+	tests, err := gotest.New().Discover(context.Background(), root)
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{
+		"TestTable",
+		"TestTable/keyed_case", "TestTable/keyed_case/nested",
+		"TestTable/positional_(case)", "TestTable/positional_(case)/nested",
+		"TestMap", "TestMap/first", "TestMap/second", "TestMap/from_package_var",
+	}, names(tests))
+	assert.Equal(t, 13, tests[3].Line)
+	assert.Equal(t, 13, tests[3].End)
+}
+
+func TestRunSelectedSubtests(t *testing.T) {
+	root := writeModule(t, map[string]string{"a/a_test.go": subtestSource})
+	pkg := "example.com/sample/a"
+	run := func(selected ...string) map[string]runner.Status {
+		var tests []runner.Test
+		for _, name := range selected {
+			tests = append(tests, runner.Test{Name: name, Package: pkg})
+		}
+		results, err := gotest.New().Run(context.Background(), root, tests)
+		require.NoError(t, err)
+		return statuses(results)
+	}
+
+	assert.Equal(t, map[string]runner.Status{
+		pkg + " TestTable":                          runner.StatusPass,
+		pkg + " TestTable/positional_(case)":        runner.StatusPass,
+		pkg + " TestTable/positional_(case)/nested": runner.StatusPass,
+		pkg + " TestMap":                            runner.StatusPass,
+		pkg + " TestMap/second":                     runner.StatusPass,
+	}, run("TestTable/positional_(case)", "TestMap/second"))
+
+	// A selected parent covers its subtests, computed names included.
+	assert.Len(t, run("TestMap", "TestMap/first"), 5)
 }

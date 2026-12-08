@@ -14,6 +14,8 @@ type Test struct {
 	// File is relative to the project root.
 	File string
 	Line int
+	// End is the last line of the declaration, or 0 when unknown.
+	End int
 }
 
 // Status is the outcome of a test.

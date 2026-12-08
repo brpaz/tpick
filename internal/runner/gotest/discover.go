@@ -119,12 +119,22 @@ func parseFile(root, path, pkg string) ([]runner.Test, error) {
 		if !examples[name] && !isTestFunc(fn, "Test", "T") && !isTestFunc(fn, "Fuzz", "F") {
 			continue
 		}
-		tests = append(tests, runner.Test{
-			Name:    name,
-			Package: pkg,
-			File:    rel,
-			Line:    fset.Position(fn.Pos()).Line,
-		})
+		test := func(name string, pos, end token.Pos) runner.Test {
+			return runner.Test{
+				Name:    name,
+				Package: pkg,
+				File:    rel,
+				Line:    fset.Position(pos).Line,
+				End:     fset.Position(end).Line,
+			}
+		}
+		tests = append(tests, test(name, fn.Pos(), fn.End()))
+
+		if isTestFunc(fn, "Test", "T") {
+			for _, sub := range subtests(file, fn) {
+				tests = append(tests, test(name+"/"+sub.name, sub.pos, sub.end))
+			}
+		}
 	}
 	return tests, nil
 }

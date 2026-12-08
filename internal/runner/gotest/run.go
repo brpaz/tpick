@@ -18,35 +18,74 @@ import (
 )
 
 // Run invokes "go test" once per package, so that a test name selected in one
-// package does not also match a namesake in another.
+// package does not also match a namesake in another. Each subtest takes its own
+// invocation, because -run filters every nesting level independently.
 func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]runner.Result, error) {
 	if len(tests) == 0 {
 		return a.goTest(ctx, root, "./...")
 	}
 
-	var packages []string
-	names := map[string][]string{}
-	for _, t := range tests {
-		if _, ok := names[t.Package]; !ok {
-			packages = append(packages, t.Package)
-		}
-		// Subtests run through their top level test.
-		top, _, _ := strings.Cut(t.Name, "/")
-		names[t.Package] = append(names[t.Package], regexp.QuoteMeta(top))
-	}
-
 	var results []runner.Result
-	for _, pkg := range packages {
-		slices.Sort(names[pkg])
-		pattern := "^(" + strings.Join(slices.Compact(names[pkg]), "|") + ")$"
-
-		found, err := a.goTest(ctx, root, "-run", pattern, pkg)
+	for _, inv := range invocations(tests) {
+		found, err := a.goTest(ctx, root, "-run", inv.pattern, inv.pkg)
 		if err != nil {
 			return results, err
 		}
 		results = append(results, found...)
 	}
 	return results, nil
+}
+
+type invocation struct{ pkg, pattern string }
+
+func invocations(tests []runner.Test) []invocation {
+	selected := map[[2]string]bool{}
+	for _, t := range tests {
+		selected[[2]string{t.Package, t.Name}] = true
+	}
+	// A subtest is already covered when one of its parents is selected.
+	covered := func(pkg, name string) bool {
+		for i := strings.LastIndex(name, "/"); i >= 0; i = strings.LastIndex(name, "/") {
+			name = name[:i]
+			if selected[[2]string{pkg, name}] {
+				return true
+			}
+		}
+		return false
+	}
+
+	var packages []string
+	top := map[string][]string{}
+	var subs []invocation
+	for _, t := range tests {
+		if !slices.Contains(packages, t.Package) {
+			packages = append(packages, t.Package)
+		}
+		switch {
+		case !strings.Contains(t.Name, "/"):
+			top[t.Package] = append(top[t.Package], regexp.QuoteMeta(t.Name))
+		case !covered(t.Package, t.Name):
+			parts := strings.Split(t.Name, "/")
+			for i, p := range parts {
+				parts[i] = "^" + regexp.QuoteMeta(p) + "$"
+			}
+			subs = append(subs, invocation{t.Package, strings.Join(parts, "/")})
+		}
+	}
+
+	var out []invocation
+	for _, pkg := range packages {
+		if names := top[pkg]; len(names) > 0 {
+			slices.Sort(names)
+			out = append(out, invocation{pkg, "^(" + strings.Join(slices.Compact(names), "|") + ")$"})
+		}
+		for _, sub := range subs {
+			if sub.pkg == pkg && !slices.Contains(out, sub) {
+				out = append(out, sub)
+			}
+		}
+	}
+	return out
 }
 
 func (a *Adapter) goTest(ctx context.Context, root string, args ...string) ([]runner.Result, error) {
