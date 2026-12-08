@@ -25,7 +25,6 @@ formatters:
         - default
         - blank
         - prefix(github.com/brpaz/tester)
-        - blank
         - dot
         - alias
         - localmodule
