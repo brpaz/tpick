@@ -53,7 +53,7 @@ func runAction(ctx context.Context, cmd *cli.Command) error {
 
 	// Test processes run in their own group, so an interrupt has to be forwarded
 	// to them by cancelling the context.
-	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	defer stop()
 
 	rep, runErr := headless.Run(ctx, headless.Options{

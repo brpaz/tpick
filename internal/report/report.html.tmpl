@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{if .Failed}}Failed{{else}}Passed{{end}}: {{.Title}}</title>
+<title>{{if .Failed}}Failed{{else if .Results}}Passed{{else}}No tests{{end}}: {{.Title}}</title>
 <style>
 :root { color-scheme: light dark; --pass: #1a7f37; --fail: #cf222e; --skip: #9a6700; --line: #8884; }
 @media (prefers-color-scheme: dark) { :root { --pass: #3fb950; --fail: #f85149; --skip: #d29922; } }
@@ -26,7 +26,7 @@ td { border-bottom: 1px solid var(--line); padding: .25rem .5rem .25rem 0; overf
 </style>
 </head>
 <body>
-<h1 class="{{if .Failed}}fail{{else}}pass{{end}}">{{if .Failed}}Failed{{else}}Passed{{end}}</h1>
+<h1 class="{{if .Failed}}fail{{else if .Results}}pass{{else}}skip{{end}}">{{if .Failed}}Failed{{else if .Results}}Passed{{else}}No tests{{end}}</h1>
 <div class="muted">{{.Title}} · {{.Started.Format "2006-01-02 15:04:05 MST"}} · {{duration .Duration}}</div>
 
 <div class="cards">

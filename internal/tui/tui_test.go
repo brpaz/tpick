@@ -2,11 +2,13 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -270,4 +272,50 @@ func TestLinePicksTheInnermostTest(t *testing.T) {
 
 		assert.Equal(t, [][]runner.Test{want}, ran, "line %d", line)
 	}
+}
+
+type failingAdapter struct{ stubAdapter }
+
+func (failingAdapter) Run(context.Context, string, []runner.Test) ([]runner.Result, error) {
+	return nil, errors.New("runner broke")
+}
+
+func TestRunnerErrorsAndEmptyRunsDoNotPass(t *testing.T) {
+	var ran [][]runner.Test
+	for want, adapter := range map[string]runner.Adapter{
+		"FAILED":   failingAdapter{stubAdapter{tests: sample}},
+		"NO TESTS": stubAdapter{tests: sample, ran: &ran},
+	} {
+		m := press(launch(Options{Root: ".", Adapters: []runner.Adapter{adapter}}), char('a'))
+
+		assert.Contains(t, m.View().Content, want)
+		assert.NotContains(t, m.View().Content, "PASSED")
+	}
+}
+
+type blockingAdapter struct {
+	stubAdapter
+	started chan struct{}
+	stopped *atomic.Bool
+}
+
+func (b blockingAdapter) Run(ctx context.Context, _ string, _ []runner.Test) ([]runner.Result, error) {
+	close(b.started)
+	<-ctx.Done()
+	b.stopped.Store(true)
+	return nil, ctx.Err()
+}
+
+func TestShutdownWaitsForRunningTests(t *testing.T) {
+	adapter := blockingAdapter{started: make(chan struct{}), stopped: &atomic.Bool{}}
+	ctx, cancel := context.WithCancel(context.Background())
+	m := newModel(ctx, Options{Root: ".", Adapters: []runner.Adapter{adapter}})
+	m.adapters = []runner.Adapter{adapter}
+	cmd, _ := m.runKey("a")
+	go collect(cmd)
+	<-adapter.started
+
+	m.shutdown(cancel)
+
+	assert.True(t, adapter.stopped.Load())
 }

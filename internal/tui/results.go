@@ -66,8 +66,10 @@ func (m *model) start(label string, targets []session.Target) tea.Cmd {
 		m.run.notice = "could not save run: " + err.Error()
 	}
 
-	id, root := m.runs, m.root
+	id, root, busy := m.runs, m.root, m.busy
 	return tea.Batch(m.run.spinner.Tick, func() tea.Msg {
+		busy.RLock()
+		defer busy.RUnlock()
 		msg := finishedMsg{id: id}
 		var errs []error
 		for _, t := range targets {
@@ -119,7 +121,7 @@ func (r *run) resize(width, height int) {
 func (r *run) finish(msg finishedMsg) {
 	r.done = true
 	r.cancel()
-	r.summary = summarize(msg.results)
+	r.summary = summarize(msg.results, msg.err)
 	r.body.SetContent(report(msg.results, msg.err))
 }
 
@@ -137,7 +139,7 @@ func (r *run) view() string {
 		"\n" + hint + "\n" + faintStyle.Render("↑/↓ scroll • r rerun • esc back • q quit")
 }
 
-func summarize(results []runner.Result) string {
+func summarize(results []runner.Result, err error) string {
 	counts := map[runner.Status]int{}
 	var total time.Duration
 	for _, r := range results {
@@ -147,8 +149,11 @@ func summarize(results []runner.Result) string {
 		}
 	}
 	verdict := passStyle.Bold(true).Render("PASSED")
-	if counts[runner.StatusFail] > 0 {
+	switch {
+	case err != nil || counts[runner.StatusFail] > 0:
 		verdict = badgeStyle.Render("FAILED")
+	case len(results) == 0:
+		verdict = skipStyle.Bold(true).Render("NO TESTS")
 	}
 	return strings.Join([]string{
 		verdict,

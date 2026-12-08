@@ -4,7 +4,10 @@ package tui
 import (
 	"context"
 	"fmt"
+	"os/signal"
 	"strings"
+	"sync"
+	"syscall"
 
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/list"
@@ -57,7 +60,9 @@ type model struct {
 	discover tea.Cmd
 	adapters []runner.Adapter
 	// run is non-nil while the results view is open.
-	run           *run
+	run *run
+	// busy is read-locked while a command has child processes.
+	busy          *sync.RWMutex
 	runs          int
 	width, height int
 }
@@ -76,7 +81,10 @@ func newModel(ctx context.Context, opts Options) model {
 		}
 	}
 
-	return model{ctx: ctx, opts: opts, root: root, list: l, discover: func() tea.Msg {
+	busy := &sync.RWMutex{}
+	return model{ctx: ctx, opts: opts, root: root, list: l, busy: busy, discover: func() tea.Msg {
+		busy.RLock()
+		defer busy.RUnlock()
 		msg := discoveredMsg{adapters: session.Detect(root, adapters)}
 		found, err := session.Discover(ctx, root, msg.adapters)
 		for _, f := range found {
@@ -184,6 +192,17 @@ func (m model) View() tea.View {
 
 // Run starts the picker and blocks until the user quits.
 func Run(ctx context.Context, opts Options) error {
-	_, err := tea.NewProgram(newModel(ctx, opts), tea.WithContext(ctx)).Run()
+	// Test processes have their own group, so they only stop when cancelled.
+	ctx, cancel := signal.NotifyContext(ctx, syscall.SIGTERM, syscall.SIGHUP)
+	defer cancel()
+	m := newModel(ctx, opts)
+	_, err := tea.NewProgram(m, tea.WithContext(ctx)).Run()
+	m.shutdown(cancel)
 	return err
+}
+
+// shutdown cancels what is running and waits for its processes to be stopped.
+func (m model) shutdown(cancel context.CancelFunc) {
+	cancel()
+	m.busy.Lock()
 }
