@@ -98,7 +98,17 @@ func writeReport(path string, rep report.Report) error {
 	if err != nil {
 		return err
 	}
-	return errors.Join(report.WriteHTML(file, rep), file.Close())
+	return errors.Join(restrict(file), report.WriteHTML(file, rep), file.Close())
+}
+
+// restrict covers a file that already existed, whose mode OpenFile keeps.
+// Devices and pipes are left alone.
+func restrict(file *os.File) error {
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		return err
+	}
+	return file.Chmod(0o600)
 }
 
 func openFile(path string) error {
