@@ -35,17 +35,26 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 			invocations = [][]string{slices.Concat(t.flags(), a.args, []string{"--", "--exact"}, selected)}
 		case len(tests) > 0:
 			continue
+		// A workspace can be larger than the directory tpick runs in.
+		case !filepath.IsLocal(relative(root, t.manifest)):
+			continue
 		default:
-			invocations = [][]string{slices.Concat(t.flags(), a.args)}
+			if t.tested {
+				invocations = [][]string{slices.Concat(t.flags(), a.args)}
+			}
 			if t.doctest {
 				invocations = append(invocations, slices.Concat([]string{"test", "--package", t.pkg, "--doc"}, a.args))
 			}
 		}
 
 		for _, args := range invocations {
-			out, runErr := proc.Command(ctx, root, "cargo", args...).CombinedOutput()
+			out, runErr := proc.CombinedOutput(proc.Command(ctx, root, "cargo", args...))
 			if ctx.Err() != nil {
 				return results, ctx.Err()
+			}
+			// Like "cargo test", running all leaves out targets whose features are off.
+			if len(tests) == 0 && runErr != nil && strings.Contains(string(out), "requires the features") {
+				continue
 			}
 			found := parse(string(out), t.id())
 			failed := slices.ContainsFunc(found, func(r runner.Result) bool { return r.Status == runner.StatusFail })

@@ -36,6 +36,10 @@ type target struct {
 	name    string
 	source  string
 	doctest bool
+	// tested is false for targets that "cargo test" skips unless named.
+	tested bool
+	// manifest is the Cargo.toml of the package.
+	manifest string
 }
 
 // id is how a target is stored in runner.Test.Package.
@@ -56,19 +60,21 @@ type workspace struct {
 }
 
 func metadata(ctx context.Context, root string) (workspace, error) {
-	out, err := proc.Command(ctx, root, "cargo", "metadata", "--no-deps", "--format-version", "1").Output()
+	out, err := proc.Output(proc.Command(ctx, root, "cargo", "metadata", "--no-deps", "--format-version", "1"))
 	if err != nil {
 		return workspace{}, proc.Error("cargo metadata", err)
 	}
 	var meta struct {
 		WorkspaceRoot string `json:"workspace_root"`
 		Packages      []struct {
-			Name    string
-			Targets []struct {
+			Name         string
+			ManifestPath string `json:"manifest_path"`
+			Targets      []struct {
 				Name    string
 				Kind    []string
 				SrcPath string `json:"src_path"`
 				Doctest bool
+				Test    bool
 			}
 		}
 	}
@@ -90,7 +96,10 @@ func metadata(ctx context.Context, root string) (workspace, error) {
 			default:
 				continue
 			}
-			ws.targets = append(ws.targets, target{p.Name, kind, t.Name, t.SrcPath, t.Doctest})
+			ws.targets = append(ws.targets, target{
+				pkg: p.Name, kind: kind, name: t.Name, source: t.SrcPath,
+				doctest: t.Doctest, tested: t.Test, manifest: p.ManifestPath,
+			})
 		}
 	}
 	return ws, nil

@@ -123,3 +123,43 @@ func TestBuildError(t *testing.T) {
 	assert.Contains(t, results[0].Output, "nope")
 	assert.Equal(t, 2, results[0].Line)
 }
+
+func TestRunAllSkipsWhatCargoTestSkips(t *testing.T) {
+	root := project(t, map[string]string{
+		"src/lib.rs":       "#[test]\nfn ok() {}\n",
+		"src/bin/gated.rs": "fn main() {}\n",
+		"src/bin/off.rs":   "fn main() {}\n#[test]\nfn bad() { panic!() }\n",
+	})
+	manifest := filepath.Join(root, "Cargo.toml")
+	data, err := os.ReadFile(manifest)
+	require.NoError(t, err)
+	data = append(data, "[features]\ncli = []\n[[bin]]\nname = \"gated\"\nrequired-features = [\"cli\"]\n[[bin]]\nname = \"off\"\ntest = false\n"...)
+	require.NoError(t, os.WriteFile(manifest, data, 0o600))
+
+	results, err := cargo.New().Run(context.Background(), root, nil)
+
+	require.NoError(t, err)
+	require.Len(t, results, 1)
+	assert.Equal(t, runner.StatusPass, results[0].Status)
+}
+
+func TestRunAllStaysInTheWorkspaceMember(t *testing.T) {
+	root := project(t, map[string]string{})
+	for name, content := range map[string]string{
+		"Cargo.toml":   "[workspace]\nmembers = [\"a\", \"b\"]\nresolver = \"2\"\n",
+		"a/Cargo.toml": "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+		"a/src/lib.rs": "#[test]\nfn ok() {}\n",
+		"b/Cargo.toml": "[package]\nname = \"b\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+		"b/src/lib.rs": "#[test]\nfn bad() { panic!() }\n",
+	} {
+		path := filepath.Join(root, name)
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o750))
+		require.NoError(t, os.WriteFile(path, []byte(content), 0o600))
+	}
+
+	results, err := cargo.New().Run(context.Background(), filepath.Join(root, "a"), nil)
+
+	require.NoError(t, err)
+	require.Len(t, results, 1)
+	assert.Equal(t, "a lib a", results[0].Package)
+}
