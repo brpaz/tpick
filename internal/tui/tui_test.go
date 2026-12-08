@@ -3,7 +3,9 @@ package tui
 import (
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -237,6 +239,22 @@ func TestOpenFromPickerAndFailures(t *testing.T) {
 		"/proj/auth/auth_test.go:14",
 		"/proj/pay/pay_test.go:5",
 	}, opened)
+}
+
+func TestOpenPassesAnAbsolutePathToTheEditor(t *testing.T) {
+	var ran [][]runner.Test
+	var opened []string
+	m := launch(Options{
+		Root:     ".",
+		Editor:   stubEditor{&opened},
+		Adapters: []runner.Adapter{stubAdapter{tests: []runner.Test{{Name: "a", File: "+quit.test.ts", Line: 1}}, ran: &ran}},
+	})
+
+	m.Update(char('o'))
+
+	wd, err := os.Getwd()
+	require.NoError(t, err)
+	assert.Equal(t, []string{filepath.Join(wd, "+quit.test.ts") + ":1"}, opened)
 }
 
 func TestLinePicksTheInnermostTest(t *testing.T) {

@@ -82,7 +82,12 @@ func (m *model) open(loc location) tea.Cmd {
 	if m.opts.Editor == nil {
 		return nil
 	}
-	cmd, err := m.opts.Editor.Command(filepath.Join(m.root, loc.file), loc.line)
+	// A relative name such as "+x.go" would be read by the editor as an option.
+	file, err := filepath.Abs(filepath.Join(m.root, loc.file))
+	if err != nil {
+		return func() tea.Msg { return editorClosedMsg{err} }
+	}
+	cmd, err := m.opts.Editor.Command(file, loc.line)
 	if err != nil {
 		return func() tea.Msg { return editorClosedMsg{err} }
 	}
