@@ -105,7 +105,7 @@ func invoke(ctx context.Context, root string, args ...string) ([]record, []byte,
 		pythonPath += string(os.PathListSeparator) + current
 	}
 	cmd.Env = append(os.Environ(), "PYTHONPATH="+pythonPath, "TPICK_REPORT="+report)
-	out, runErr := cmd.CombinedOutput()
+	out, runErr := proc.CombinedOutput(cmd)
 	if ctx.Err() != nil {
 		return nil, nil, ctx.Err()
 	}

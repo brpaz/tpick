@@ -42,7 +42,7 @@ func (a *Adapter) Discover(ctx context.Context, root string) ([]runner.Test, err
 	}
 
 	list := slices.Concat([]string{"list", "-e", "-json=Dir,ImportPath,TestGoFiles,XTestGoFiles,Error"}, buildTags(a.args), []string{"./..."})
-	out, err := goCommand(ctx, root, list...).Output()
+	out, err := proc.Output(goCommand(ctx, root, list...))
 	if err != nil {
 		return nil, proc.Error("go list", err)
 	}

@@ -28,3 +28,23 @@ func Error(name string, err error) error {
 	}
 	return fmt.Errorf("%s: %w", name, err)
 }
+
+// Output is cmd.Output, succeeding when only a leftover child kept the pipes open.
+func Output(cmd *exec.Cmd) ([]byte, error) {
+	out, err := cmd.Output()
+	return out, ignoreLeftovers(err)
+}
+
+// CombinedOutput is cmd.CombinedOutput with the same tolerance as Output.
+func CombinedOutput(cmd *exec.Cmd) ([]byte, error) {
+	out, err := cmd.CombinedOutput()
+	return out, ignoreLeftovers(err)
+}
+
+// ErrWaitDelay is only returned when the command itself exited successfully.
+func ignoreLeftovers(err error) error {
+	if errors.Is(err, exec.ErrWaitDelay) {
+		return nil
+	}
+	return err
+}
