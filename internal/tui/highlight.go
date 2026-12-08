@@ -16,19 +16,13 @@ var (
 
 var errorLine = regexp.MustCompile(`^\w*Error:`)
 
-// highlight formats the output of a failed test: it drops the progress lines of
-// "go test", which repeat the header, and colours what explains the failure.
+// highlight colours what explains a failure in the output of a test.
 func highlight(output string) string {
 	var b strings.Builder
 	inDiff := false
 	for line := range strings.Lines(strings.ReplaceAll(output, "\t", "    ")) {
 		line = strings.TrimRight(line, "\r\n")
 		trimmed := strings.TrimSpace(line)
-
-		if strings.HasPrefix(trimmed, "=== ") || strings.HasPrefix(trimmed, "--- FAIL:") ||
-			strings.HasPrefix(trimmed, "--- PASS:") || trimmed == "FAIL" {
-			continue
-		}
 
 		switch {
 		case strings.HasPrefix(trimmed, "panic:"), errorLine.MatchString(trimmed),

@@ -155,6 +155,9 @@ func parseEvents(r io.Reader) ([]runner.Result, error) {
 		k := key{e.Package, e.Test}
 		switch e.Action {
 		case "output":
+			if isProgress(e.Output) {
+				continue
+			}
 			outputs[k] = appendTo(outputs[k], e.Output)
 		case "build-output":
 			builds[e.ImportPath] = appendTo(builds[e.ImportPath], e.Output)
@@ -177,4 +180,12 @@ func parseEvents(r io.Reader) ([]runner.Result, error) {
 			})
 		}
 	}
+}
+
+// isProgress matches the lines of "go test" that only repeat a result's name and
+// status.
+func isProgress(line string) bool {
+	line = strings.TrimSpace(line)
+	return line == "FAIL" || strings.HasPrefix(line, "=== ") ||
+		strings.HasPrefix(line, "--- FAIL:") || strings.HasPrefix(line, "--- PASS:")
 }

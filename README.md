@@ -51,6 +51,18 @@ tpick --file pkg/foo_test.go --line 42    # run the test at line 42
 tpick --last                              # rerun the previous selection
 ```
 
+### Without the picker
+
+```sh
+tpick run                                        # run all tests
+tpick run --file pkg/foo_test.go --line 42       # also accepts --last
+tpick run --report html=report.html --open       # write an HTML report and open it
+```
+
+The exit code is non-zero when a test fails, a runner cannot run, or no test runs.
+
+The HTML report is a single offline file with totals, filtering, failure output and the slowest tests. It contains test output, which may include secrets: check it before publishing it, for example as a CI artifact.
+
 ### Keys
 
 | Key | Action |
@@ -66,7 +78,7 @@ tpick --last                              # rerun the previous selection
 | `esc` | Cancel the run and go back |
 | `q` | Quit |
 
-Results appear when the run finishes, failures first. Playwright tests run headless in every configured project.
+In the picker, results appear when the run finishes, failures first. Playwright tests run headless in every configured project.
 
 ### Limitations
 

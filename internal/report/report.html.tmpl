@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Failed}}Failed{{else}}Passed{{end}}: {{.Title}}</title>
+<style>
+:root { color-scheme: light dark; --pass: #1a7f37; --fail: #cf222e; --skip: #9a6700; --line: #8884; }
+@media (prefers-color-scheme: dark) { :root { --pass: #3fb950; --fail: #f85149; --skip: #d29922; } }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 70rem; margin: 2rem auto; padding: 0 1rem; }
+h1 { margin: 0; overflow-wrap: anywhere; }
+.muted { opacity: .65; font-size: .85em; }
+.cards { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: .5rem 1.25rem; }
+.card b { display: block; font-size: 1.8rem; }
+.pass { color: var(--pass); } .fail { color: var(--fail); } .skip { color: var(--skip); }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+input, select { font: inherit; padding: .3rem .6rem; }
+input { flex: 1; min-width: 12rem; }
+.result { border-bottom: 1px solid var(--line); padding: .35rem 0; overflow-wrap: anywhere; }
+.badge { display: inline-block; width: 3.2em; font-weight: 700; font-size: .8em; text-transform: uppercase; }
+pre { overflow-x: auto; padding: .75rem; border-left: 3px solid var(--fail); background: #8881; font-size: .85em; white-space: pre-wrap; }
+summary { cursor: pointer; }
+table { border-collapse: collapse; width: 100%; }
+td { border-bottom: 1px solid var(--line); padding: .25rem .5rem .25rem 0; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1 class="{{if .Failed}}fail{{else}}pass{{end}}">{{if .Failed}}Failed{{else}}Passed{{end}}</h1>
+<div class="muted">{{.Title}} · {{.Started.Format "2006-01-02 15:04:05 MST"}} · {{duration .Duration}}</div>
+
+<div class="cards">
+  <div class="card pass"><b>{{.Passed}}</b>passed</div>
+  <div class="card fail"><b>{{.Fails}}</b>failed</div>
+  <div class="card skip"><b>{{.Skipped}}</b>skipped</div>
+</div>
+
+{{range .Errors}}<pre>{{.}}</pre>{{end}}
+
+<div class="filters">
+  <input id="query" type="search" placeholder="Filter by name or package">
+  <select id="status"><option value="">All statuses</option><option value="fail">Failed</option><option value="pass">Passed</option><option value="skip">Skipped</option></select>
+  <select id="runner"><option value="">All runners</option>{{range .Runners}}<option>{{.}}</option>{{end}}</select>
+</div>
+
+{{range .Sorted}}
+<div class="result" data-status="{{.Status}}" data-runner="{{.Runner}}">
+  <span class="badge {{.Status}}">{{.Status}}</span>
+  <strong>{{if .Name}}{{.Name}}{{else}}package failed{{end}}</strong>
+  <span class="muted">{{.Package}} · {{.Runner}} {{duration .Duration}}</span>
+  {{if and (eq .Status "fail") .Output}}<details open><summary class="muted">output{{if .File}} · {{.File}}:{{.Line}}{{end}}</summary><pre>{{.Output}}</pre></details>{{end}}
+</div>
+{{else}}
+<p>No tests ran.</p>
+{{end}}
+
+{{if .Slowest}}
+<h2>Slowest</h2>
+<table>{{range .Slowest}}<tr><td>{{.Name}}</td><td class="muted">{{.Package}}</td><td>{{duration .Duration}}</td></tr>{{end}}</table>
+{{end}}
+
+<script>
+const controls = ["query", "status", "runner"].map((id) => document.getElementById(id));
+function filter() {
+  const [query, status, runner] = controls.map((c) => c.value.toLowerCase());
+  for (const row of document.querySelectorAll(".result")) {
+    const text = row.querySelector("strong").textContent + " " + row.querySelector(".muted").textContent;
+    row.hidden =
+      (status && row.dataset.status !== status) ||
+      (runner && row.dataset.runner.toLowerCase() !== runner) ||
+      !text.toLowerCase().includes(query);
+  }
+}
+controls.forEach((c) => c.addEventListener("input", filter));
+</script>
+</body>
+</html>

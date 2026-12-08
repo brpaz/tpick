@@ -3,7 +3,6 @@ package tui
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 
@@ -14,6 +13,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/session"
 )
 
 type item struct {
@@ -38,7 +38,7 @@ type Options struct {
 	Root     string
 	Adapters []runner.Adapter
 	// History is optional.
-	History History
+	History session.History
 	// Editor is optional.
 	Editor Editor
 
@@ -77,20 +77,12 @@ func newModel(ctx context.Context, opts Options) model {
 	}
 
 	return model{ctx: ctx, opts: opts, root: root, list: l, discover: func() tea.Msg {
-		var msg discoveredMsg
-		var errs []error
-		for _, a := range adapters {
-			if !a.Detect(root) {
-				continue
-			}
-			msg.adapters = append(msg.adapters, a)
-			tests, err := a.Discover(ctx, root)
-			for _, t := range tests {
-				msg.items = append(msg.items, item{test: t, adapter: a})
-			}
-			errs = append(errs, err)
+		msg := discoveredMsg{adapters: session.Detect(root, adapters)}
+		found, err := session.Discover(ctx, root, msg.adapters)
+		for _, f := range found {
+			msg.items = append(msg.items, item{test: f.Test, adapter: f.Adapter})
 		}
-		msg.err = errors.Join(errs...)
+		msg.err = err
 		return msg
 	}}
 }
@@ -164,7 +156,7 @@ func (m *model) runKey(k string) (tea.Cmd, bool) {
 	case k == "o" && ok:
 		return m.open(location{selected.test.File, selected.test.Line}), true
 	case k == "enter" && ok:
-		return m.start(selected.test.Name, []target{{selected.adapter, []runner.Test{selected.test}}}), true
+		return m.start(selected.test.Name, []session.Target{{Adapter: selected.adapter, Tests: []runner.Test{selected.test}}}), true
 	case k == "f" && ok:
 		var tests []runner.Test
 		for _, li := range m.list.Items() {
@@ -172,13 +164,10 @@ func (m *model) runKey(k string) (tea.Cmd, bool) {
 				tests = append(tests, i.test)
 			}
 		}
-		return m.start(selected.test.File, []target{{selected.adapter, tests}}), true
+		return m.start(selected.test.File, []session.Target{{Adapter: selected.adapter, Tests: tests}}), true
 	case k == "a" && len(m.adapters) > 0:
-		targets := make([]target, len(m.adapters))
-		for i, a := range m.adapters {
-			targets[i] = target{adapter: a}
-		}
-		return m.start("all tests", targets), true
+		plan := session.All(m.adapters)
+		return m.start(plan.Label, plan.Targets), true
 	}
 	return nil, false
 }

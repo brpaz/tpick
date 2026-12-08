@@ -16,6 +16,7 @@ import (
 	"github.com/brpaz/tpick/internal/runner/playwright"
 	"github.com/brpaz/tpick/internal/runner/pytest"
 	"github.com/brpaz/tpick/internal/runner/vitest"
+	"github.com/brpaz/tpick/internal/session"
 	"github.com/brpaz/tpick/internal/tui"
 )
 
@@ -61,42 +62,55 @@ func New(opts ...Option) *cli.Command {
 		Version:               o.version,
 		Usage:                 usage,
 		EnableShellCompletion: true,
-		Commands:              o.commands,
-		Flags: []cli.Flag{
-			&cli.StringFlag{Name: "file", Usage: "run the tests of `PATH` on startup"},
-			&cli.IntFlag{Name: "line", Usage: "with --file, run only the test at line `N`"},
-			&cli.BoolFlag{Name: "last", Usage: "rerun the previous selection on startup"},
-		},
-		Action: func(ctx context.Context, cmd *cli.Command) error {
-			project, err := config.LoadProject(config.ProjectFile, runnerNames)
-			if err != nil {
-				return err
-			}
-			opts := tui.Options{
-				Root: ".",
-				Adapters: []runner.Adapter{
-					gotest.New(project.Args["go"]...),
-					vitest.New(project.Args["vitest"]...),
-					pytest.New(project.Args["pytest"]...),
-					cargo.New(project.Args["cargo"]...),
-					playwright.New(project.Args["playwright"]...),
-				},
-				File: cmd.String("file"),
-				Line: cmd.Int("line"),
-				Last: cmd.Bool("last"),
-			}
-			// Without a cache directory only --last is unavailable.
-			if dir, err := os.UserCacheDir(); err == nil {
-				opts.History = history.New(filepath.Join(dir, Name))
-			}
-			var cfg config.Config
-			if dir, err := os.UserConfigDir(); err == nil {
-				if cfg, err = config.Load(filepath.Join(dir, Name, "config.toml")); err != nil {
-					return err
-				}
-			}
-			opts.Editor = editor.New(cfg.Editor, os.Getenv("VISUAL"), os.Getenv("EDITOR"))
-			return tui.Run(ctx, opts)
-		},
+		Commands:              append([]*cli.Command{runCommand()}, o.commands...),
+		Flags:                 selectionFlags(),
+		Action:                pick,
 	}
+}
+
+// adapters returns every runner, configured for the project.
+func adapters() ([]runner.Adapter, error) {
+	project, err := config.LoadProject(config.ProjectFile, runnerNames)
+	if err != nil {
+		return nil, err
+	}
+	return []runner.Adapter{
+		gotest.New(project.Args["go"]...),
+		vitest.New(project.Args["vitest"]...),
+		pytest.New(project.Args["pytest"]...),
+		cargo.New(project.Args["cargo"]...),
+		playwright.New(project.Args["playwright"]...),
+	}, nil
+}
+
+// lastRuns is nil without a cache directory, which only disables --last.
+func lastRuns() session.History {
+	dir, err := os.UserCacheDir()
+	if err != nil {
+		return nil
+	}
+	return history.New(filepath.Join(dir, Name))
+}
+
+// pick opens the interactive picker.
+func pick(ctx context.Context, cmd *cli.Command) error {
+	all, err := adapters()
+	if err != nil {
+		return err
+	}
+	var cfg config.Config
+	if dir, err := os.UserConfigDir(); err == nil {
+		if cfg, err = config.Load(filepath.Join(dir, Name, "config.toml")); err != nil {
+			return err
+		}
+	}
+	return tui.Run(ctx, tui.Options{
+		Root:     ".",
+		Adapters: all,
+		History:  lastRuns(),
+		Editor:   editor.New(cfg.Editor, os.Getenv("VISUAL"), os.Getenv("EDITOR")),
+		File:     cmd.String("file"),
+		Line:     cmd.Int("line"),
+		Last:     cmd.Bool("last"),
+	})
 }

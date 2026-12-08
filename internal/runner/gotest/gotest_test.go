@@ -128,6 +128,8 @@ func TestRunAllReportsFailuresAndBuildErrors(t *testing.T) {
 		switch r.Name {
 		case "TestBad":
 			assert.Contains(t, r.Output, "boom")
+			assert.NotContains(t, r.Output, "=== RUN")
+			assert.NotContains(t, r.Output, "--- FAIL")
 		case "":
 			assert.Contains(t, r.Output, "undefined")
 		}

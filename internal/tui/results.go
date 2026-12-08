@@ -15,6 +15,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/brpaz/tpick/internal/runner"
+	"github.com/brpaz/tpick/internal/session"
 )
 
 var (
@@ -25,12 +26,6 @@ var (
 	faintStyle = lipgloss.NewStyle().Faint(true)
 )
 
-// target is what one adapter has to run. No tests means all of them.
-type target struct {
-	adapter runner.Adapter
-	tests   []runner.Test
-}
-
 type finishedMsg struct {
 	id      int
 	results []runner.Result
@@ -40,7 +35,7 @@ type finishedMsg struct {
 type run struct {
 	id      int
 	label   string
-	targets []target
+	targets []session.Target
 	cancel  context.CancelFunc
 	done    bool
 	summary string
@@ -53,7 +48,7 @@ type run struct {
 }
 
 // start opens the results view and returns the command that runs the targets.
-func (m *model) start(label string, targets []target) tea.Cmd {
+func (m *model) start(label string, targets []session.Target) tea.Cmd {
 	ctx, cancel := context.WithCancel(m.ctx)
 	m.runs++
 	m.run = &run{
@@ -66,14 +61,17 @@ func (m *model) start(label string, targets []target) tea.Cmd {
 	}
 	m.run.body.SoftWrap = true
 	m.run.resize(m.width, m.height)
-	m.remember(label, targets)
+	// Losing the history must not get in the way of running tests.
+	if err := session.Remember(m.root, m.opts.History, session.Plan{Label: label, Targets: targets}); err != nil {
+		m.run.notice = "could not save run: " + err.Error()
+	}
 
 	id, root := m.runs, m.root
 	return tea.Batch(m.run.spinner.Tick, func() tea.Msg {
 		msg := finishedMsg{id: id}
 		var errs []error
 		for _, t := range targets {
-			results, err := t.adapter.Run(ctx, root, t.tests)
+			results, err := t.Adapter.Run(ctx, root, t.Tests)
 			msg.results = append(msg.results, results...)
 			errs = append(errs, err)
 		}

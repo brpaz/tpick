@@ -3,6 +3,9 @@
 - `cmd/tpick`: entry point, injects build metadata.
 - `internal/app`: composition root.
 - `internal/commands/root`: CLI definition; running without a sub-command opens the TUI with the available adapters.
+- `internal/session`: decides what to run (all, file and line, last run); shared by the picker and `tpick run`.
+- `internal/headless`: `tpick run`, plain text output and exit status.
+- `internal/report`: self-contained HTML report.
 - `internal/tui`: Bubble Tea fuzzy picker and results view. Depends only on the `runner` contract.
 - `internal/runner`: `Adapter` interface and the `Test` / `Result` types.
 - `internal/runner/gotest`: Go adapter. Discovers by parsing the files `go list` reports (no compilation, gives file and line, including subtests named in the source); runs `go test -json` once per package.
