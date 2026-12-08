@@ -12,19 +12,27 @@
 
 ### Installation
 
+Download the latest [release](https://github.com/brpaz/tpick/releases/latest) binary into `~/.local/bin`, which must be in `PATH`:
+
+```sh
+mkdir -p ~/.local/bin
+curl -fsSL "https://github.com/brpaz/tpick/releases/latest/download/tpick_$(uname -s)_$(uname -m | sed 's/aarch64/arm64/').tar.gz" \
+  | tar -xz -C ~/.local/bin tpick
+```
+
 With Go 1.26 or later:
 
 ```sh
 go install github.com/brpaz/tpick/cmd/tpick@latest
 ```
 
-The binary goes to `$(go env GOPATH)/bin`, which must be in `PATH`.
-
 From a clone:
 
 ```sh
 go install ./cmd/tpick
 ```
+
+`go install` puts the binary in `$(go env GOPATH)/bin`.
 
 ### Requirements
 
