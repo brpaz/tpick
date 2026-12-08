@@ -36,9 +36,9 @@ func highlight(output string) string {
 			strings.HasPrefix(line, "E "):
 			line = errorStyle.Render(line)
 		// In an assertion diff "-" is the expected value and "+" the actual one.
-		case strings.HasPrefix(trimmed, "expected"), inDiff && strings.HasPrefix(trimmed, "-"):
+		case strings.HasPrefix(trimmed, "expected"), strings.HasPrefix(trimmed, "Expected"), inDiff && strings.HasPrefix(trimmed, "-"):
 			line = passStyle.Render(line)
-		case strings.HasPrefix(trimmed, "actual"), inDiff && strings.HasPrefix(trimmed, "+"):
+		case strings.HasPrefix(trimmed, "actual"), strings.HasPrefix(trimmed, "Received"), inDiff && strings.HasPrefix(trimmed, "+"):
 			line = failStyle.Render(line)
 		default:
 			line = fileLine.ReplaceAllStringFunc(line, func(s string) string { return locationStyle.Render(s) })

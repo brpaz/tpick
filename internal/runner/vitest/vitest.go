@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -18,6 +17,7 @@ import (
 	"time"
 
 	"github.com/brpaz/tester/internal/runner"
+	"github.com/brpaz/tester/internal/runner/node"
 	"github.com/brpaz/tester/internal/runner/proc"
 )
 
@@ -49,22 +49,6 @@ func (a *Adapter) Detect(root string) bool {
 	return pkg.Dependencies["vitest"] != "" || pkg.DevDependencies["vitest"] != ""
 }
 
-// binary looks for the project's Vitest, which may be hoisted to a parent
-// directory. It is never downloaded.
-func binary(root string) (string, error) {
-	for dir := root; ; dir = filepath.Dir(dir) {
-		path := filepath.Join(dir, "node_modules", ".bin", "vitest")
-		if _, err := os.Stat(path); err == nil {
-			return path, nil
-		} else if !errors.Is(err, fs.ErrNotExist) {
-			return "", err
-		}
-		if dir == filepath.Dir(dir) {
-			return "", errors.New("vitest is not installed: install the project dependencies")
-		}
-	}
-}
-
 // canonical returns root in the form Vitest reports paths in.
 func canonical(root string) (string, error) {
 	abs, err := filepath.Abs(root)
@@ -89,7 +73,7 @@ func (a *Adapter) Discover(ctx context.Context, root string) ([]runner.Test, err
 	if err != nil {
 		return nil, err
 	}
-	bin, err := binary(root)
+	bin, err := node.Binary(root, "vitest")
 	if err != nil {
 		return nil, err
 	}
@@ -147,7 +131,7 @@ func (a *Adapter) Run(ctx context.Context, root string, tests []runner.Test) ([]
 	if err != nil {
 		return nil, err
 	}
-	bin, err := binary(root)
+	bin, err := node.Binary(root, "vitest")
 	if err != nil {
 		return nil, err
 	}

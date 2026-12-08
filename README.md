@@ -15,9 +15,10 @@ TBD
 
 ## Usage
 
-Run `tester` in the root of a Go, Rust, Vitest or pytest project.
+Run `tester` in the root of a Go, Rust, Vitest, Playwright or pytest project.
 
 - Vitest 3 or later must be installed in the project.
+- Playwright tests run headless in every project of `playwright.config.*`; the browsers must be installed.
 - pytest is taken from `.venv`, `venv` or `$VIRTUAL_ENV`, then `uv run` or `poetry run` when there is a lock file, then `PATH`.
 
 | Key | Action |
