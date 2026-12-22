@@ -8,6 +8,12 @@
 
 > TUI to discover, fuzzy-pick and run tests
 
+![Filtering to a test, running it, then running all tests in tpick](docs/assets/demo.gif)
+
+| Picker | Failure | All tests |
+|---|---|---|
+| ![List of discovered tests](docs/assets/picker.png) | ![A failed test with its file and line](docs/assets/failure.png) | ![Results with failures first](docs/assets/results.png) |
+
 ## 🚀 Getting Started
 
 ### Installation
